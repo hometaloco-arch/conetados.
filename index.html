@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<title>Desconectando para se Conectar — Conectados em Cristo</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<style>
+  body {
+    margin: 0;
+    font-family: 'Arial', sans-serif;
+    background-color: #000;
+    color: #FFD700;
+    text-align: center;
+  }
+  header {
+    padding: 70px 20px;
+    background: linear-gradient(135deg, #FFD700, #000);
+    color: #000;
+  }
+  header h1 {
+    font-size: 2.8em;
+  }
+  header p {
+    font-size: 1.2em;
+  }
+  section {
+    padding: 50px 20px;
+  }
+  .contador {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+  .tempo {
+    background: #FFD700;
+    color: #000;
+    padding: 20px;
+    border-radius: 12px;
+    min-width: 100px;
+  }
+  .tempo span {
+    font-size: 2.2em;
+    font-weight: bold;
+    display: block;
+  }
+  .vagas {
+    font-size: 1.6em;
+    margin-top: 30px;
+  }
+  a.button-link {
+    margin-top: 30px;
+    padding: 20px 60px;
+    font-size: 1.4em;
+    font-weight: bold;
+    background: #FFD700;
+    color: #000;
+    border-radius: 50px;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+    transition: 0.3s;
+  }
+  a.button-link:hover {
+    background: #ffea70;
+    transform: scale(1.05);
+  }
+  a.button-link.disabled {
+    background: #555;
+    cursor: not-allowed;
+    pointer-events: none;
+    transform: none;
+  }
+  footer {
+    background: #111;
+    padding: 20px;
+    color: #aaa;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Desconectando para se Conectar</h1>
+  <p>Conectados em Cristo — Retiro Desconetando para se conectar</p>
+  <p>📅 14/02/2026 • ⏰ 13:00</p>
+</header>
+
+<section>
+  <h2>⏳ Contagem Regressiva</h2>
+  <div class="contador">
+    <div class="tempo"><span id="dias">0</span> Dias</div>
+    <div class="tempo"><span id="horas">0</span> Horas</div>
+    <div class="tempo"><span id="minutos">0</span> Minutos</div>
+    <div class="tempo"><span id="segundos">0</span> Segundos</div>
+  </div>
+
+  <div class="vagas">
+    🎟️ <strong id="vagasRestantes">40</strong> vagas disponíveis
+  </div>
+
+  <a
+    href="https://forms.gle/vXfK9sF9DLaNcsN96"
+    target="_blank"
+    rel="noopener noreferrer"
+    class="button-link"
+    id="inscreverBtn"
+  >
+    Reservar Vaga
+  </a>
+</section>
+
+<footer>© 2026 Conectados em Cristo</footer>
+
+<script>
+// ===== Contagem regressiva =====
+const dataEvento = new Date("2026-02-14T13:00:00").getTime();
+setInterval(() => {
+  const agora = new Date().getTime();
+  const diff = dataEvento - agora;
+  if (diff < 0) {
+    document.querySelector(".contador").innerHTML = "<h3>O retiro já começou!</h3>";
+    document.getElementById("inscreverBtn").classList.add("disabled");
+    document.getElementById("inscreverBtn").removeAttribute("href");
+    return;
+  }
+  document.getElementById("dias").innerText = Math.floor(diff / (1000 * 60 * 60 * 24));
+  document.getElementById("horas").innerText = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+  document.getElementById("minutos").innerText = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+  document.getElementById("segundos").innerText = Math.floor((diff % (1000 * 60)) / 1000);
+}, 1000);
+
+// ===== Atualização automática de vagas =====
+const SPREADSHEET_ID = "1JtbGlhOPACHIO6Dc-bHd7KutfnPznkDSNNWeMZKf2Mg";
+const totalVagas = 40;
+
+async function atualizarVagas() {
+  try {
+    const url = `https://spreadsheets.google.com/feeds/list/${SPREADSHEET_ID}/od6/public/values?alt=json`;
+    const res = await fetch(url);
+    const data = await res.json();
+    let confirmados = 0;
+    data.feed.entry.forEach((r) => {
+      // Aqui assumimos que qualquer upload válido conta como comprovante
+      if (r.gsx$uploaddearquivo && r.gsx$uploaddearquivo.$t.trim() !== "") confirmados++;
+    });
+    const vagasRest = totalVagas - confirmados;
+    document.getElementById("vagasRestantes").innerText = vagasRest;
+    if (vagasRest <= 0) {
+      const btn = document.getElementById("inscreverBtn");
+      btn.classList.add("disabled");
+      btn.removeAttribute("href");
+      btn.innerText = "Vagas Esgotadas";
+    }
+  } catch (e) {
+    console.error("Erro ao atualizar vagas:", e);
+  }
+}
+atualizarVagas();
+setInterval(atualizarVagas, 60000);
+</script>
+
+</body>
+</html>
